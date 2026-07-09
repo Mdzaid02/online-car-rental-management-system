@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Your Ride — AZ Drive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dim: #7A6028;
+      --dark: #0A0A08;
+      --dark2: #111110;
+      --dark3: #1A1A17;
+      --dark4: #242420;
+      --text: #F0EDE4;
+      --text-muted: #888880;
+      --text-dim: #555550;
+      --white: #FAF9F4;
+      --green: #97C459;
+      --red: #F09595;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: rgba(10, 10, 8, 0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(201, 168, 76, 0.12);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .logo-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      color: var(--white);
+      letter-spacing: 0.15em;
+    }
+
+    .logo-text span {
+      color: var(--gold);
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      padding: 0.5rem 1.1rem;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    .nav-back:hover {
+      color: var(--gold);
+      border-color: rgba(201, 168, 76, 0.5);
+    }
+
+    /* ─── HERO STRIP ─── */
+    .booking-hero {
+      margin-top: 74px;
+      position: relative;
+      height: 180px;
+      overflow: hidden;
+    }
+
+    .booking-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.25);
+    }
+
+    .booking-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(10, 10, 8, 0.9) 30%, transparent 80%);
+      display: flex;
+      align-items: center;
+      padding: 0 4rem;
+      gap: 2rem;
+    }
+
+    .booking-hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--gold);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .booking-hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem;
+      color: var(--white);
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    .booking-hero-sep {
+      width: 1px;
+      height: 60px;
+      background: rgba(201, 168, 76, 0.25);
+      flex-shrink: 0;
+    }
+
+    .booking-step-chips {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .step-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2px;
+      border: 1px solid rgba(201, 168, 76, 0.15);
+      color: var(--text-dim);
+    }
+
+    .step-chip.active {
+      border-color: rgba(201, 168, 76, 0.45);
+      color: var(--gold);
+    }
+
+    .step-chip.done {
+      border-color: rgba(151, 196, 89, 0.35);
+      color: var(--green);
+    }
+
+    .step-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ─── LAYOUT ─── */
+    .booking-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .booking-wrap>div:last-child {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* ─── FORM PANEL ─── */
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .form-section {
+      background: var(--dark2);
+      border: 1px solid rgba(201, 168, 76, 0.1);
+      border-radius: 6px;
+      overflow: hidden;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .form-section:nth-child(2) {
+      animation-delay: 0.07s;
+    }
+
+    .form-section:nth-child(3) {
+      animation-delay: 0.14s;
+    }
+
+    .form-section:nth-child(4) {
+      animation-delay: 0.21s;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.08);
+      background: rgba(201, 168, 76, 0.03);
+    }
+
+    .section-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 2px;
+      background: rgba(201, 168, 76, 0.12);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      color: var(--white);
+    }
+
+    .section-sub {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.1rem;
+    }
+
+    .form-body {
+      padding: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-row>* {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row.triple {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      background: var(--dark3);
+      border: 1px solid rgba(201, 168, 76, 0.15);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 3px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: rgba(201, 168, 76, 0.5);
+    }
+
+    .field input.error {
+      border-color: rgba(240, 149, 149, 0.5);
+    }
+
+    .field .err-msg {
+      font-size: 0.7rem;
+      color: var(--red);
+      margin-top: 0.2rem;
+      display: none;
+    }
+
+    .field select option {
+      background: var(--dark3);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-gap {
+      height: 1rem;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 1px dashed rgba(201, 168, 76, 0.25);
+      border-radius: 4px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--dark3);
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .upload-zone:hover {
+      border-color: rgba(201, 168, 76, 0.5);
+      background: rgba(201, 168, 76, 0.04);
+    }
+
+    .upload-zone.has-file {
+      cursor: default;
+      border-style: solid;
+      border-color: rgba(201, 168, 76, 0.35);
+    }
+
+    .upload-zone.has-file:hover {
+      background: var(--dark3);
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .upload-icon {
+      margin-bottom: 0.5rem;
+    }
+
+    .upload-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .upload-label span {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .upload-sub {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 0.25rem;
+    }
+
+    .upload-idle {
+      pointer-events: none;
+    }
+
+    .upload-preview {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .upload-preview.show {
+      display: flex;
+    }
+
+    .preview-doc-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      background: rgba(201, 168, 76, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(201, 168, 76, 0.25);
+    }
+
+    .preview-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .preview-name {
+      font-size: 0.76rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .preview-size {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      display: block;
+      white-space: nowrap;
+    }
+
+    .preview-remove {
+      flex-shrink: 0;
+      white-space: nowrap;
+      background: rgba(240, 149, 149, 0.08);
+      border: 1px solid rgba(240, 149, 149, 0.25);
+      color: var(--red);
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 2px;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .preview-remove:hover {
+      background: rgba(240, 149, 149, 0.18);
+      border-color: rgba(240, 149, 149, 0.5);
+    }
+
+    /* Add-ons */
+    .addon-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .addon-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 3px;
+      border: 1px solid rgba(201, 168, 76, 0.1);
+      background: var(--dark3);
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+
+    .addon-item:hover {
+      border-color: rgba(201, 168, 76, 0.25);
+    }
+
+    .addon-item.selected {
+      border-color: rgba(201, 168, 76, 0.45);
+      background: rgba(201, 168, 76, 0.06);
+    }
+
+    .addon-item input[type="checkbox"] {
+      display: none;
+    }
+
+    .addon-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s;
+    }
+
+    .addon-item.selected .addon-check {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .addon-check svg {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .addon-item.selected .addon-check svg {
+      opacity: 1;
+    }
+
+    .addon-name {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .addon-price {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--gold);
+    }
+
+    /* ─── SUMMARY CARD ─── */
+    .summary-card {
+      background: var(--dark2);
+      border: 1px solid rgba(201, 168, 76, 0.18);
+      border-radius: 6px;
+      overflow: hidden;
+      position: sticky;
+      top: 98px;
+      animation: fadeUp 0.4s ease both;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .summary-car-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      filter: brightness(0.6);
+      display: block;
+    }
+
+    .summary-car-overlay {
+      position: relative;
+      margin-top: -60px;
+      background: linear-gradient(to top, var(--dark2) 60%, transparent);
+      padding: 0 1.5rem 1.25rem;
+    }
+
+    .summary-badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: 2px;
+      background: rgba(201, 168, 76, 0.15);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-car-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 1.1;
+    }
+
+    .summary-car-sub {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .summary-body {
+      padding: 0 1.5rem 1.5rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .summary-specs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid rgba(201, 168, 76, 0.08);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .ss-cell {
+      padding: 0.55rem 0.4rem;
+      text-align: center;
+      border-right: 1px solid rgba(201, 168, 76, 0.08);
+    }
+
+    .ss-cell:last-child {
+      border-right: none;
+    }
+
+    .ss-val {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+    }
+
+    .ss-key {
+      font-size: 0.55rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-top: 0.1rem;
+    }
+
+    .summary-divider {
+      height: 1px;
+      background: rgba(201, 168, 76, 0.08);
+      margin: 1rem 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .summary-row .val {
+      color: var(--text);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .summary-row .val.gold {
+      color: var(--gold);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(201, 168, 76, 0.15);
+    }
+
+    .total-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+    }
+
+    .total-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .total-sub {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    .btn-book-final {
+      width: 100%;
+      margin-top: 1.25rem;
+      background: var(--gold);
+      color: var(--dark);
+      border: none;
+      border-radius: 3px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.15em;
+      padding: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .btn-book-final:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(201, 168, 76, 0.25);
+    }
+
+    .btn-book-final:active {
+      transform: translateY(0);
+    }
+
+    .trust-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.67rem;
+      color: var(--text-dim);
+    }
+
+    .trust-item svg {
+      opacity: 0.5;
+    }
+
+    /* ─── CAMERA MODAL ─── */
+    .camera-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(6, 6, 5, 0.97);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 2rem;
+    }
+
+    .camera-modal.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .camera-box {
+      width: 100%;
+      max-width: 520px;
+      background: var(--dark2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .camera-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+      background: rgba(201, 168, 76, 0.04);
+    }
+
+    .camera-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .camera-header-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 2px;
+      background: rgba(201, 168, 76, 0.12);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .camera-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      color: var(--white);
+    }
+
+    .camera-sub {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .camera-close {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-dim);
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-size: 1rem;
+    }
+
+    .camera-close:hover {
+      border-color: rgba(240, 149, 149, 0.4);
+      color: var(--red);
+    }
+
+    .camera-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    /* Live viewfinder */
+    .viewfinder-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 4/3;
+      background: #000;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(201, 168, 76, 0.15);
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+      /* Mirror for selfie feel */
+    }
+
+    /* Corner brackets overlay */
+    .vf-corners {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .vf-corners::before,
+    .vf-corners::after,
+    .vf-corner-br,
+    .vf-corner-bl {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--gold);
+      border-style: solid;
+    }
+
+    .vf-corners::before {
+      top: 12px;
+      left: 12px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .vf-corners::after {
+      top: 12px;
+      right: 12px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .vf-corner-br {
+      bottom: 12px;
+      right: 12px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .vf-corner-bl {
+      bottom: 12px;
+      left: 12px;
+      border-width: 0 0 2px 2px;
+    }
+
+    /* Scan line animation */
+    .vf-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.6), transparent);
+      animation: scanline 2.4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scanline {
+      0% {
+        top: 0%;
+        opacity: 0;
+      }
+
+      5% {
+        opacity: 1;
+      }
+
+      95% {
+        opacity: 1;
+      }
+
+      100% {
+        top: 100%;
+        opacity: 0;
+      }
+    }
+
+    /* Live indicator */
+    .vf-live {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 10, 8, 0.75);
+      border: 1px solid rgba(240, 149, 149, 0.4);
+      border-radius: 2px;
+      padding: 0.2rem 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: blink 1s step-start infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* Photo preview (shown after capture) */
+    .photo-preview-wrap {
+      display: none;
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+    }
+
+    .photo-preview-wrap.show {
+      display: block;
+    }
+
+    #photoPreview {
+      width: 100%;
+      border-radius: 4px;
+      display: block;
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      transform: scaleX(-1);
+    }
+
+    .photo-preview-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 10, 8, 0.85);
+      border: 1px solid rgba(151, 196, 89, 0.4);
+      border-radius: 2px;
+      padding: 0.2rem 0.7rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      color: var(--green);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .camera-instructions {
+      text-align: center;
+      max-width: 340px;
+    }
+
+    .camera-instructions p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .camera-instructions .hint {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 0.35rem;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .camera-actions {
+      display: flex;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    /* Shutter button */
+    .btn-shutter {
+      flex: 1;
+      height: 52px;
+      background: var(--gold);
+      color: var(--dark);
+      border: none;
+      border-radius: 3px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .btn-shutter:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(201, 168, 76, 0.3);
+    }
+
+    .btn-shutter:active {
+      transform: scale(0.97);
+    }
+
+    .btn-retake {
+      height: 52px;
+      padding: 0 1.2rem;
+      background: transparent;
+      border: 1px solid rgba(201, 168, 76, 0.25);
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 3px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      transition: all 0.18s;
+      display: none;
+    }
+
+    .btn-retake.show {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-retake:hover {
+      border-color: rgba(201, 168, 76, 0.5);
+      color: var(--text);
+    }
+
+    .btn-proceed {
+      flex: 1;
+      height: 52px;
+      background: var(--green);
+      color: #0a0a08;
+      border: none;
+      border-radius: 3px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .btn-proceed.show {
+      display: flex;
+    }
+
+    .btn-proceed:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    /* Camera error state */
+    .camera-error {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .camera-error.show {
+      display: block;
+    }
+
+    .camera-error-icon {
+      margin-bottom: 0.75rem;
+      opacity: 0.5;
+    }
+
+    .camera-error p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .camera-error .hint {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+    }
+
+    /* Flash animation on capture */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.05s;
+    }
+
+    .flash-overlay.flash {
+      opacity: 0.85;
+    }
+
+    /* ─── SUCCESS OVERLAY ─── */
+    .success-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(10, 10, 8, 0.97);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .success-overlay.show {
+      display: flex;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .success-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .success-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 168, 76, 0.2);
+    }
+
+    .success-id {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .success-msg {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 400px;
+      line-height: 1.7;
+    }
+
+    .success-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      color: var(--gold);
+      padding: 0.65rem 1.5rem;
+      border-radius: 3px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      background: rgba(201, 168, 76, 0.06);
+    }
+
+    /* ─── NO CAR STATE ─── */
+    .no-car {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+    }
+
+    .no-car.show {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav {
+        padding: 1rem 1.5rem;
+      }
+
+      .booking-hero-overlay {
+        padding: 0 1.5rem;
+      }
+
+      .booking-wrap {
+        grid-template-columns: 1fr;
+        padding: 2rem 1rem 5rem;
+      }
+
+      .summary-card {
+        position: static;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row.triple {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Flash overlay for shutter effect -->
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <nav>
+    <a href="fleet.html" class="logo">
+      <svg viewBox="0 0 44 44" fill="none" width="36" height="36">
+        <rect width="44" height="44" rx="3" fill="#C9A84C" fill-opacity="0.12" />
+        <rect x="0.5" y="0.5" width="43" height="43" rx="2.5" stroke="#C9A84C" stroke-opacity="0.4" />
+        <path d="M7 33L14 13H17L11 33H8.5M10 26H16" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <path d="M21 13H31L21 33H31" stroke="#FAF9F4" stroke-width="1.5" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <line x1="7" y1="38" x2="37" y2="38" stroke="#C9A84C" stroke-width="0.75" stroke-opacity="0.5" />
+      </svg>
+      <span class="logo-text">AZ <span>DRIVE</span></span>
+    </a>
+    <a href="javascript:history.back()" class="nav-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M19 12H5M5 12l7 7M5 12l7-7" />
+      </svg>
+      Back to Fleet
+    </a>
+  </nav>
+
+  <!-- Hero Strip -->
+  <div class="booking-hero">
+    <img id="heroImg" class="booking-hero-img" src="" alt="">
+    <div class="booking-hero-overlay">
+      <div>
+        <div class="booking-hero-eyebrow">AZ Drive · Booking</div>
+        <div class="booking-hero-title" id="heroCarName">YOUR VEHICLE</div>
+      </div>
+      <div class="booking-hero-sep"></div>
+      <div class="booking-step-chips">
+        <div class="step-chip active">
+          <div class="dot"></div>Vehicle Selected
+        </div>
+        <div class="step-chip active">
+          <div class="dot"></div>Your Details
+        </div>
+        <div class="step-chip">
+          <div class="dot"></div>Confirm & Pay
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Car State -->
+  <div class="no-car" id="noCar">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(201,168,76,0.4)" stroke-width="1">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" />
+    </svg>
+    <div
+      style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:0.06em;color:var(--text-muted);margin-top:1rem">
+      No vehicle selected</div>
+    <div style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem">Please go back and select a car to book.
+    </div>
+    <a href="javascript:history.back()" class="btn-ghost" style="margin-top:1.5rem">← Browse Fleet</a>
+  </div>
+
+  <!-- Main Booking Layout -->
+  <div class="booking-wrap" id="bookingWrap" style="display:none">
+
+    <!-- LEFT: Form -->
+    <div class="form-panel">
+
+      <!-- Section 1: Personal Info -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-num">01</div>
+          <div>
+            <div class="section-title">Personal Information</div>
+            <div class="section-sub">Your basic contact details</div>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="form-row">
+            <div class="field">
+              <label>First Name *</label>
+              <input type="text" id="firstName" placeholder="Rahul" required oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g,'')">
+              <div class="err-msg" id="err-firstName">Required</div>
+            </div>
+            <div class="field">
+              <label>Last Name *</label>
+              <input type="text" id="lastName" placeholder="Sharma" oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g,'')">
+              <div class="err-msg" id="err-lastName">Required</div>
+            </div>
+          </div>
+          <div class="form-gap"></div>
+          <div class="form-row">
+            <div class="field">
+              <label>Email Address *</label>
+              <input type="email" id="email" placeholder="rahul@example.com">
+              <div class="err-msg" id="err-email">Enter a valid email</div>
+            </div>
+            <div class="field">
+              <label>Phone Number *</label>
+              <input type="tel" id="phone" placeholder="9876543210" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)">
+              <div class="err-msg" id="err-phone">Enter a valid 10-digit phone number</div>
+            </div>
+          </div>
+          <div class="form-gap"></div>
+          <div class="form-row full">
+            <div class="field">
+              <label>Full Address</label>
+              <input type="text" id="address" placeholder="123, MG Road, Bengaluru, KA 560001">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Rental Dates -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-num">02</div>
+          <div>
+            <div class="section-title">Rental Dates & Pickup</div>
+            <div class="section-sub">When and where do you need the car?</div>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="form-row">
+            <div class="field">
+              <label>Pickup Date *</label>
+              <input type="date" id="pickupDate">
+              <div class="err-msg" id="err-pickupDate">Select a pickup date</div>
+            </div>
+            <div class="field">
+              <label>Return Date *</label>
+              <input type="date" id="returnDate">
+              <div class="err-msg" id="err-returnDate">Return date must be after pickup</div>
+            </div>
+          </div>
+          <div class="form-gap"></div>
+          <div class="form-row">
+            <div class="field">
+              <label>Pickup Time</label>
+              <select id="pickupTime">
+                <option value="08:00">08:00 AM</option>
+                <option value="09:00">09:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="13:00">01:00 PM</option>
+                <option value="14:00">02:00 PM</option>
+                <option value="15:00">03:00 PM</option>
+                <option value="16:00">04:00 PM</option>
+                <option value="17:00">05:00 PM</option>
+                <option value="18:00">06:00 PM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Pickup Location</label>
+              <select id="pickupLocation">
+                <option value="">Select location</option>
+                <option value="bengaluru-central">Bengaluru — MG Road Hub</option>
+                <option value="bengaluru-airport">Bengaluru — Kempegowda Airport</option>
+                <option value="bengaluru-whitefield">Bengaluru — Whitefield</option>
+                <option value="mysuru">Mysuru — City Centre</option>
+                <option value="doorstep">Doorstep Delivery (+₹500)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-gap"></div>
+          <div
+            style="background:var(--dark3);border:1px solid rgba(201,168,76,0.1);border-radius:3px;padding:0.9rem 1rem;display:flex;align-items:center;gap:0.75rem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"
+              opacity="0.7">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4l3 3" />
+            </svg>
+            <div id="durationDisplay" style="font-size:0.82rem;color:var(--text-dim)">Select pickup and return dates to
+              see total duration</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Documents -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-num">03</div>
+          <div>
+            <div class="section-title">Identity & Documents</div>
+            <div class="section-sub">Required for verification — securely stored</div>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="form-row">
+            <div class="field">
+              <label>Driving Licence Number *</label>
+              <input type="text" id="dlNumber" placeholder="KA0320230012345" style="text-transform:uppercase"
+                oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+              <div class="err-msg" id="err-dlNumber">Enter a valid licence number (e.g. KA0320230012345)</div>
+            </div>
+            <div class="field">
+              <label>Licence Expiry Date *</label>
+              <input type="date" id="dlExpiry" onchange="checkDlExpiry(this.value)">
+              <div class="err-msg" id="err-dlExpiry">Licence must be valid</div>
+            </div>
+          </div>
+          <div class="form-gap"></div>
+          <div class="form-row">
+            <div class="field">
+              <label>ID Type</label>
+              <select id="idType">
+                <option value="aadhaar">Aadhaar Card</option>
+                <option value="passport">Passport</option>
+                <option value="pan">PAN Card</option>
+                <option value="voter">Voter ID</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ID Number *</label>
+              <input type="text" id="idNumber" placeholder="XXXX XXXX XXXX" maxlength="12" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)">
+              <div class="err-msg" id="err-idNumber">Enter a valid ID number (max 12 characters)</div>
+            </div>
+          </div>
+
+          <div class="form-gap"></div>
+          <div
+            style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.75rem">
+            Upload Documents</div>
+
+          <div class="form-row">
+            <div style="min-width:0;overflow:hidden;">
+              <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:0.4rem">Driving Licence Copy *</div>
+              <div class="upload-zone" id="dlZone" onclick="zoneClick(event,'dlFile')">
+                <input type="file" id="dlFile" accept="image/*,.pdf" onchange="handleUpload('dl')">
+                <div class="upload-idle" id="dlZoneContent">
+                  <div class="upload-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.2"
+                      opacity="0.7">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <div class="upload-label"><span>Click to upload</span> or drag & drop</div>
+                  <div class="upload-sub">JPG, PNG or PDF · Max 5MB</div>
+                </div>
+                <div class="upload-preview" id="dlPreview">
+                  <div class="preview-doc-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </div>
+                  <div class="preview-info">
+                    <div class="preview-name" id="dlFileName">—</div>
+                    <div class="preview-size" id="dlFileSize">—</div>
+                  </div>
+                  <button type="button" class="preview-remove" onclick="removeUpload(event,'dl')">Remove</button>
+                </div>
+              </div>
+              <div class="err-msg" id="err-dlFile" style="display:none">Please upload your DL copy</div>
+            </div>
+            <div style="min-width:0;overflow:hidden;">
+              <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:0.4rem">Aadhaar / ID Copy *</div>
+              <div class="upload-zone" id="idZone" onclick="zoneClick(event,'idFile')">
+                <input type="file" id="idFile" accept="image/*,.pdf" onchange="handleUpload('id')">
+                <div class="upload-idle" id="idZoneContent">
+                  <div class="upload-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.2"
+                      opacity="0.7">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <div class="upload-label"><span>Click to upload</span> or drag & drop</div>
+                  <div class="upload-sub">JPG, PNG or PDF · Max 5MB</div>
+                </div>
+                <div class="upload-preview" id="idPreview">
+                  <div class="preview-doc-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </div>
+                  <div class="preview-info">
+                    <div class="preview-name" id="idFileName">—</div>
+                    <div class="preview-size" id="idFileSize">—</div>
+                  </div>
+                  <button type="button" class="preview-remove" onclick="removeUpload(event,'id')">Remove</button>
+                </div>
+              </div>
+              <div class="err-msg" id="err-idFile" style="display:none">Please upload your ID copy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Add-ons -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-num">04</div>
+          <div>
+            <div class="section-title">Add-ons & Extras</div>
+            <div class="section-sub">Enhance your rental experience</div>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="addon-grid" id="addonGrid">
+            <div class="addon-item" data-price="500" onclick="toggleAddon(this)">
+              <div class="addon-check"><svg width="10" height="10" viewBox="0 0 12 12">
+                  <polyline points="2,6 5,9 10,3" fill="none" stroke="#0A0A08" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg></div>
+              <div class="addon-name">GPS Navigation</div>
+              <div class="addon-price">+₹500</div>
+            </div>
+            <div class="addon-item" data-price="800" onclick="toggleAddon(this)">
+              <div class="addon-check"><svg width="10" height="10" viewBox="0 0 12 12">
+                  <polyline points="2,6 5,9 10,3" fill="none" stroke="#0A0A08" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg></div>
+              <div class="addon-name">Child Safety Seat</div>
+              <div class="addon-price">+₹800</div>
+            </div>
+            <div class="addon-item" data-price="1200" onclick="toggleAddon(this)">
+              <div class="addon-check"><svg width="10" height="10" viewBox="0 0 12 12">
+                  <polyline points="2,6 5,9 10,3" fill="none" stroke="#0A0A08" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg></div>
+              <div class="addon-name">Full Insurance Cover</div>
+              <div class="addon-price">+₹1,200</div>
+            </div>
+            <div class="addon-item" data-price="500" onclick="toggleAddon(this)">
+              <div class="addon-check"><svg width="10" height="10" viewBox="0 0 12 12">
+                  <polyline points="2,6 5,9 10,3" fill="none" stroke="#0A0A08" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg></div>
+              <div class="addon-name">Doorstep Delivery</div>
+              <div class="addon-price">+₹500</div>
+            </div>
+            <div class="addon-item" data-price="300" onclick="toggleAddon(this)">
+              <div class="addon-check"><svg width="10" height="10" viewBox="0 0 12 12">
+                  <polyline points="2,6 5,9 10,3" fill="none" stroke="#0A0A08" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg></div>
+              <div class="addon-name">Wi-Fi Hotspot Device</div>
+              <div class="addon-price">+₹300</div>
+            </div>
+            <div class="addon-item" data-price="999" onclick="toggleAddon(this)">
+              <div class="addon-check"><svg width="10" height="10" viewBox="0 0 12 12">
+                  <polyline points="2,6 5,9 10,3" fill="none" stroke="#0A0A08" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg></div>
+              <div class="addon-name">Roadside Assistance</div>
+              <div class="addon-price">+₹999</div>
+            </div>
+          </div>
+          <div class="form-gap"></div>
+          <div class="field">
+            <label>Special Requests</label>
+            <textarea id="specialReq"
+              placeholder="Any special requirements, preferred routes, or notes for our team…"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Summary Card -->
+    <div>
+      <div class="summary-card">
+        <img id="summaryImg" class="summary-car-img" src="" alt="">
+        <div class="summary-car-overlay">
+          <div class="summary-badge" id="summaryBadge">—</div>
+          <div class="summary-car-name" id="summaryName">—</div>
+          <div class="summary-car-sub" id="summarySub">—</div>
+        </div>
+        <div class="summary-body">
+          <div class="summary-specs" id="summarySpecs"></div>
+          <div class="summary-divider"></div>
+          <div class="summary-row">
+            <span>Daily Rate</span>
+            <span class="val gold" id="sumDailyRate">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Duration</span>
+            <span class="val" id="sumDays">— days</span>
+          </div>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span class="val" id="sumSubtotal">—</span>
+          </div>
+          <div class="summary-row" id="sumAddonsRow" style="display:none">
+            <span>Add-ons</span>
+            <span class="val gold" id="sumAddons">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Taxes & Fees (18%)</span>
+            <span class="val" id="sumTax">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Security Deposit</span>
+            <span class="val" id="sumDeposit">—</span>
+          </div>
+          <div class="summary-total">
+            <div>
+              <div class="total-label">Total Payable</div>
+              <div class="total-sub" id="sumTotalSub">incl. all taxes</div>
+            </div>
+            <div class="total-price" id="sumTotal">₹0</div>
+          </div>
+
+          <button class="btn-book-final" onclick="submitBooking()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            CONFIRM BOOKING
+          </button>
+
+          <div class="trust-row">
+            <div class="trust-item">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Secure Booking
+            </div>
+            <div class="trust-item">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Free Cancellation
+            </div>
+            <div class="trust-item">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4l3 3" />
+              </svg>
+              24/7 Support
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── CAMERA MODAL ─── -->
+  <div class="camera-modal" id="cameraModal">
+    <div class="camera-box">
+
+      <div class="camera-header">
+        <div class="camera-header-left">
+          <div class="camera-header-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+          <div>
+            <div class="camera-title">Live Photo Verification</div>
+            <div class="camera-sub">Step 3 of 3 — Quick selfie required</div>
+          </div>
+        </div>
+        <button class="camera-close" onclick="closeCamera()" title="Cancel">✕</button>
+      </div>
+
+      <div class="camera-body">
+
+        <!-- Viewfinder (live stream) -->
+        <div class="viewfinder-wrap" id="viewfinderWrap">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="vf-corners">
+            <div class="vf-corner-br"></div>
+            <div class="vf-corner-bl"></div>
+          </div>
+          <div class="vf-scanline"></div>
+          <div class="vf-live">
+            <div class="live-dot"></div>LIVE
+          </div>
+        </div>
+
+        <!-- Photo preview (after capture) -->
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <canvas id="photoPreview" width="640" height="480"></canvas>
+          <div class="photo-preview-badge">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Photo Captured
+          </div>
+        </div>
+
+        <!-- Camera error -->
+        <div class="camera-error" id="cameraError">
+          <div class="camera-error-icon">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <line x1="2" y1="2" x2="22" y2="22" stroke="var(--red)" stroke-width="1.2" />
+            </svg>
+          </div>
+          <p>Camera access was denied or is unavailable.</p>
+          <p class="hint">Please allow camera permission in your browser settings and try again.</p>
+          <button class="btn-ghost" style="margin-top:1.25rem;font-size:0.78rem" onclick="retryCamera()">Try
+            Again</button>
+        </div>
+
+        <div class="camera-instructions" id="cameraInstructions">
+          <p>Position your face clearly within the frame, then tap <strong style="color:var(--text)">Take Photo</strong>
+            to capture your live selfie.</p>
+          <p class="hint">This photo is collected for identity verification only.</p>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="camera-actions">
+          <button class="btn-retake" id="btnRetake" onclick="retakePhoto()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 .49-3.5" />
+            </svg>
+            Retake
+          </button>
+          <button class="btn-shutter" id="btnShutter" onclick="capturePhoto()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            Take Photo
+          </button>
+          <button class="btn-proceed" id="btnProceed" onclick="proceedAfterPhoto()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Confirm
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-ring">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </div>
+    <div class="success-id" id="successId">BOOKING #AZD-000000</div>
+    <div class="success-title">BOOKING CONFIRMED!</div>
+    <div class="success-msg" id="successMsg">
+      Your reservation has been received. Our team will reach out to you within 30 minutes to confirm the details.
+    </div>
+    <div class="success-actions">
+      <a href="javascript:history.back()" class="btn-ghost">← Back to Fleet</a>
+    </div>
+  </div>
+
+  <!-- Hidden canvas for capture -->
+  <canvas id="captureCanvas" style="display:none" width="640" height="480"></canvas>
+
+  <script>
+    // ── State ──
+    let car = null;
+    let days = 1;
+    let addonTotal = 0;
+    let cameraStream = null;
+    let photoTaken = false;
+    let pendingBookingData = null;
+
+    // ── Load car ──
+    try {
+      const raw = sessionStorage.getItem('azdrive_booking_car');
+      if (raw) car = JSON.parse(raw);
+    } catch (e) { }
+
+    if (!car) {
+      car = {
+        name: 'Mercedes-Benz E-Class', sub: 'Executive Sedan · 2024', price: 4999,
+        badge: 'Luxury', available: true,
+        specs: { a: ['3.0L V6', 'Engine'], b: ['5', 'Seats'], c: ['Auto', 'Trans'], d: ['15 kpl', 'Mileage'] },
+        img: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80',
+        features: []
+      };
+    }
+
+    function init() {
+      if (!car) { document.getElementById('noCar').classList.add('show'); return; }
+      document.getElementById('bookingWrap').style.display = 'grid';
+
+      document.getElementById('heroImg').src = car.img;
+      document.getElementById('heroCarName').textContent = car.name.toUpperCase();
+      document.getElementById('summaryImg').src = car.img;
+      document.getElementById('summaryBadge').textContent = car.badge;
+      document.getElementById('summaryName').textContent = car.name;
+      document.getElementById('summarySub').textContent = car.sub;
+
+      const s = car.specs;
+      document.getElementById('summarySpecs').innerHTML =
+        [s.a, s.b, s.c, s.d].map(([v, k]) =>
+          `<div class="ss-cell"><span class="ss-val">${v}</span><span class="ss-key">${k}</span></div>`
+        ).join('');
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('pickupDate').min = today;
+      document.getElementById('returnDate').min = today;
+      updatePricing();
+
+      document.getElementById('pickupDate').addEventListener('change', onDateChange);
+      document.getElementById('returnDate').addEventListener('change', onDateChange);
+    }
+
+    function onDateChange() {
+      const p = document.getElementById('pickupDate').value;
+      const r = document.getElementById('returnDate').value;
+      // When pickup changes, set return date minimum to next day after pickup
+      if (p) {
+        const minReturn = new Date(p);
+        minReturn.setDate(minReturn.getDate() + 1);
+        document.getElementById('returnDate').min = minReturn.toISOString().split('T')[0];
+        // If existing return date is now invalid, clear it
+        if (r && new Date(r) <= new Date(p)) {
+          document.getElementById('returnDate').value = '';
+          document.getElementById('durationDisplay').innerHTML =
+            `<span style="color:var(--red)">Return date must be after pickup date — please re-select</span>`;
+          updatePricing();
+          return;
+        }
+      }
+      if (p && r) {
+        const diff = (new Date(r) - new Date(p)) / 86400000;
+        if (diff <= 0) {
+          document.getElementById('durationDisplay').innerHTML =
+            `<span style="color:var(--red)">Return date must be after pickup date</span>`;
+          days = 1;
+        } else {
+          days = diff;
+          document.getElementById('durationDisplay').innerHTML =
+            `Duration: <span style="color:var(--gold);font-family:'Space Mono',monospace">${diff} day${diff > 1 ? 's' : ''}</span> · Pickup: <span style="color:var(--text)">${formatDate(p)}</span> → Return: <span style="color:var(--text)">${formatDate(r)}</span>`;
+        }
+      }
+      updatePricing();
+    }
+
+    function formatDate(str) {
+      const d = new Date(str + 'T00:00:00');
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function toggleAddon(el) {
+      el.classList.toggle('selected');
+      recalcAddons();
+    }
+
+    function recalcAddons() {
+      let total = 0;
+      document.querySelectorAll('.addon-item.selected').forEach(item => {
+        total += parseInt(item.dataset.price) || 0;
+      });
+      addonTotal = total;
+      updatePricing();
+    }
+
+    function updatePricing() {
+      const base = (car.price || 0) * days;
+      const addons = addonTotal;
+      const subtotal = base + addons;
+      const tax = Math.round(subtotal * 0.18);
+      const deposit = Math.round(car.price * 0.5);
+      const total = subtotal + tax + deposit;
+
+      document.getElementById('sumDailyRate').textContent = '₹' + (car.price || 0).toLocaleString('en-IN') + '/day';
+      document.getElementById('sumDays').textContent = days + (days === 1 ? ' day' : ' days');
+      document.getElementById('sumSubtotal').textContent = '₹' + base.toLocaleString('en-IN');
+      document.getElementById('sumTax').textContent = '₹' + tax.toLocaleString('en-IN');
+      document.getElementById('sumDeposit').textContent = '₹' + deposit.toLocaleString('en-IN');
+      document.getElementById('sumTotal').textContent = '₹' + total.toLocaleString('en-IN');
+
+      if (addonTotal > 0) {
+        document.getElementById('sumAddonsRow').style.display = 'flex';
+        document.getElementById('sumAddons').textContent = '+₹' + addonTotal.toLocaleString('en-IN');
+      } else {
+        document.getElementById('sumAddonsRow').style.display = 'none';
+      }
+    }
+
+    // ── Upload ──
+    function zoneClick(e, inputId) {
+      if (e.target.closest('.preview-remove')) return;
+      const zone = e.currentTarget;
+      if (zone.classList.contains('has-file')) return;
+      document.getElementById(inputId).click();
+    }
+
+    function handleUpload(key) {
+      const inputId = key + 'File';
+      const file = document.getElementById(inputId).files[0];
+      if (!file) return;
+      const zone = document.getElementById(key + 'Zone');
+      const idle = document.getElementById(key + 'ZoneContent');
+      const preview = document.getElementById(key + 'Preview');
+      const nameEl = document.getElementById(key + 'FileName');
+      const sizeEl = document.getElementById(key + 'FileSize');
+      const errEl = document.getElementById('err-' + inputId);
+      nameEl.textContent = file.name;
+      const kb = file.size / 1024;
+      sizeEl.textContent = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb.toFixed(1) + ' KB';
+      idle.style.display = 'none';
+      preview.classList.add('show');
+      zone.classList.add('has-file');
+      if (errEl) errEl.style.display = 'none';
+    }
+
+    function removeUpload(e, key) {
+      e.stopPropagation();
+      const inputId = key + 'File';
+      const zone = document.getElementById(key + 'Zone');
+      const idle = document.getElementById(key + 'ZoneContent');
+      const preview = document.getElementById(key + 'Preview');
+      document.getElementById(inputId).value = '';
+      preview.classList.remove('show');
+      idle.style.display = '';
+      zone.classList.remove('has-file');
+    }
+
+    // ── Validation ──
+    function validateField(id, condition, customMsg) {
+      const el = document.getElementById(id);
+      const err = document.getElementById('err-' + id);
+      if (!condition) {
+        el.classList.add('error');
+        if (err) { if (customMsg) err.textContent = customMsg; err.style.display = 'block'; }
+        return false;
+      }
+      el.classList.remove('error');
+      if (err) err.style.display = 'none';
+      return true;
+    }
+
+    function checkDlExpiry(val) {
+      const err = document.getElementById('err-dlExpiry');
+      const el = document.getElementById('dlExpiry');
+      if (!val) return;
+      if (new Date(val) <= new Date()) {
+        el.classList.add('error');
+        if (err) { err.textContent = 'Your driving licence has expired'; err.style.display = 'block'; }
+      } else {
+        el.classList.remove('error');
+        if (err) err.style.display = 'none';
+      }
+    }
+
+    function submitBooking() {
+      let valid = true;
+
+      valid &= validateField('firstName', document.getElementById('firstName').value.trim().length > 0 && /^[a-zA-Z\s]+$/.test(document.getElementById('firstName').value.trim()), 'First name must contain letters only');
+      valid &= validateField('lastName', document.getElementById('lastName').value.trim().length > 0 && /^[a-zA-Z\s]+$/.test(document.getElementById('lastName').value.trim()), 'Last name must contain letters only');
+      valid &= validateField('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value.trim()));
+      valid &= validateField('phone', /^[0-9]{10}$/.test(document.getElementById('phone').value.trim()), 'Enter a valid 10-digit phone number');
+
+      const pickup = document.getElementById('pickupDate').value;
+      const ret = document.getElementById('returnDate').value;
+      valid &= validateField('pickupDate', !!pickup);
+      valid &= validateField('returnDate', !!ret && new Date(ret) > new Date(pickup), 'Return date must be after pickup date');
+
+      // Indian DL format: 2-letter state code + 2-digit RTO + 4-digit year + 7-digit number = 15 chars (e.g. KA0320230012345)
+      const dlVal = document.getElementById('dlNumber').value.trim();
+      const dlValid = /^[A-Z]{2}[0-9]{2}[0-9]{4}[0-9]{7}$/.test(dlVal);
+      valid &= validateField('dlNumber', dlValid, 'Enter a valid licence number (e.g. KA0320230012345)');
+      const dlExpiry = document.getElementById('dlExpiry').value;
+      const dlExpired = dlExpiry && new Date(dlExpiry) <= new Date();
+      if (dlExpired) {
+        validateField('dlExpiry', false, 'Your driving licence has expired');
+        valid = false;
+      } else {
+        valid &= validateField('dlExpiry', !!dlExpiry && new Date(dlExpiry) > new Date(), 'Licence must be valid and not expired');
+      }
+      valid &= validateField('idNumber', /^[A-Z0-9]{1,12}$/.test(document.getElementById('idNumber').value.trim()), 'Enter a valid ID number (max 12 characters)');
+
+      const dlFile = document.getElementById('dlFile').files[0];
+      if (!dlFile) { document.getElementById('err-dlFile').style.display = 'block'; valid = false; }
+      else { document.getElementById('err-dlFile').style.display = 'none'; }
+
+      const idFile = document.getElementById('idFile').files[0];
+      if (!idFile) { document.getElementById('err-idFile').style.display = 'block'; valid = false; }
+      else { document.getElementById('err-idFile').style.display = 'none'; }
+
+      if (!valid) {
+        const firstErr = document.querySelector('.field input.error, .field select.error');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // Store booking context and open camera
+      pendingBookingData = {
+        pickup, ret,
+        fname: document.getElementById('firstName').value.trim(),
+        phone: document.getElementById('phone').value.trim()
+      };
+      openCamera();
+    }
+
+    // ── Camera Logic ──
+    async function openCamera() {
+      photoTaken = false;
+      const modal = document.getElementById('cameraModal');
+      modal.classList.add('show');
+      document.body.style.overflow = 'hidden';
+
+      // Reset UI
+      document.getElementById('viewfinderWrap').style.display = 'block';
+      document.getElementById('photoPreviewWrap').classList.remove('show');
+      document.getElementById('cameraError').classList.remove('show');
+      document.getElementById('cameraInstructions').style.display = '';
+      document.getElementById('btnShutter').style.display = 'flex';
+      document.getElementById('btnRetake').classList.remove('show');
+      document.getElementById('btnProceed').classList.remove('show');
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        video.play();
+      } catch (err) {
+        document.getElementById('viewfinderWrap').style.display = 'none';
+        document.getElementById('cameraInstructions').style.display = 'none';
+        document.getElementById('btnShutter').style.display = 'none';
+        document.getElementById('cameraError').classList.add('show');
+      }
+    }
+
+    async function retryCamera() {
+      document.getElementById('cameraError').classList.remove('show');
+      document.getElementById('viewfinderWrap').style.display = 'block';
+      document.getElementById('cameraInstructions').style.display = '';
+      document.getElementById('btnShutter').style.display = 'flex';
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' }, audio: false
+        });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        video.play();
+      } catch (err) {
+        document.getElementById('viewfinderWrap').style.display = 'none';
+        document.getElementById('cameraInstructions').style.display = 'none';
+        document.getElementById('btnShutter').style.display = 'none';
+        document.getElementById('cameraError').classList.add('show');
+      }
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('captureCanvas');
+      const preview = document.getElementById('photoPreview');
+
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Copy to visible preview canvas
+      preview.width = canvas.width;
+      preview.height = canvas.height;
+      const pCtx = preview.getContext('2d');
+      pCtx.drawImage(canvas, 0, 0);
+
+      // Flash effect
+      const flash = document.getElementById('flashOverlay');
+      flash.classList.add('flash');
+      setTimeout(() => flash.classList.remove('flash'), 120);
+
+      // Swap to preview
+      document.getElementById('viewfinderWrap').style.display = 'none';
+      document.getElementById('photoPreviewWrap').classList.add('show');
+      document.getElementById('btnShutter').style.display = 'none';
+      document.getElementById('btnRetake').classList.add('show');
+      document.getElementById('btnProceed').classList.add('show');
+      document.getElementById('cameraInstructions').innerHTML =
+        '<p style="color:var(--green)">Photo captured successfully.</p><p class="hint" style="margin-top:0.3rem">Tap <strong style="color:var(--text)">Confirm</strong> to proceed or <strong style="color:var(--text)">Retake</strong> if needed.</p>';
+
+      photoTaken = true;
+      stopStream();
+    }
+
+    function retakePhoto() {
+      photoTaken = false;
+      document.getElementById('viewfinderWrap').style.display = 'block';
+      document.getElementById('photoPreviewWrap').classList.remove('show');
+      document.getElementById('btnShutter').style.display = 'flex';
+      document.getElementById('btnRetake').classList.remove('show');
+      document.getElementById('btnProceed').classList.remove('show');
+      document.getElementById('cameraInstructions').innerHTML =
+        '<p>Position your face clearly within the frame, then tap <strong style="color:var(--text)">Take Photo</strong> to capture your live selfie.</p><p class="hint">This photo is collected for identity verification only.</p>';
+
+      // Restart stream
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+        .then(stream => {
+          cameraStream = stream;
+          const video = document.getElementById('cameraVideo');
+          video.srcObject = stream;
+          video.play();
+        })
+        .catch(() => {
+          document.getElementById('viewfinderWrap').style.display = 'none';
+          document.getElementById('cameraError').classList.add('show');
+        });
+    }
+
+    function stopStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function closeCamera() {
+      stopStream();
+      document.getElementById('cameraModal').classList.remove('show');
+      document.body.style.overflow = '';
+      photoTaken = false;
+      pendingBookingData = null;
+    }
+
+    async function proceedAfterPhoto() {
+      if (!photoTaken || !pendingBookingData) return;
+
+      const btn = document.getElementById('btnProceed');
+      btn.textContent = 'Submitting…';
+      btn.disabled = true;
+
+      try {
+        // Build FormData with all fields + files
+        const fd = new FormData();
+
+        // Car details (from sessionStorage)
+        fd.append('carName', car.name);
+        fd.append('carSub', car.sub || '');
+        fd.append('carPrice', car.price || 0);
+        fd.append('carBadge', car.badge || '');
+        fd.append('carImg', car.img || '');
+        fd.append('carCategory', car.category || car.badge || '');
+
+        // Personal info
+        fd.append('firstName', document.getElementById('firstName').value.trim());
+        fd.append('lastName', document.getElementById('lastName').value.trim());
+        fd.append('email', document.getElementById('email').value.trim());
+        fd.append('phone', document.getElementById('phone').value.trim());
+        fd.append('address', (document.getElementById('address') || { value: '' }).value.trim());
+
+        // Rental
+        fd.append('pickupDate', document.getElementById('pickupDate').value);
+        fd.append('returnDate', document.getElementById('returnDate').value);
+        fd.append('pickupTime', (document.getElementById('pickupTime') || { value: '10:00' }).value);
+        fd.append('pickupLocation', (document.getElementById('pickupLocation') || { value: '' }).value);
+
+        // Documents
+        fd.append('dlNumber', document.getElementById('dlNumber').value.trim());
+        fd.append('dlExpiry', document.getElementById('dlExpiry').value);
+        fd.append('idType', (document.getElementById('idType') || { value: 'aadhaar' }).value);
+        fd.append('idNumber', document.getElementById('idNumber').value.trim());
+
+        // Uploaded document files
+        const dlFileInput = document.getElementById('dlFile');
+        const idFileInput = document.getElementById('idFile');
+        if (dlFileInput && dlFileInput.files[0]) fd.append('dlFile', dlFileInput.files[0]);
+        if (idFileInput && idFileInput.files[0]) fd.append('idFile', idFileInput.files[0]);
+
+        // Live selfie — convert canvas to Blob
+        const canvas = document.getElementById('captureCanvas');
+        const selfieBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+        fd.append('livePhoto', selfieBlob, 'selfie.jpg');
+
+        // Add-ons
+        const addons = [];
+        document.querySelectorAll('.addon-item.selected').forEach(item => {
+          addons.push({ name: item.querySelector('.addon-name').textContent, price: parseInt(item.dataset.price) });
+        });
+        fd.append('addons', JSON.stringify(addons));
+
+        // Special requests
+        const sr = document.getElementById('specialReq');
+        if (sr) fd.append('specialRequests', sr.value.trim());
+
+        // Auth token (if logged in)
+        const headers = {};
+        const token = localStorage.getItem('azd_token');
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        // Determine API base — works both locally and when served from the backend
+        const API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+          ? 'http://localhost:3100'
+          : '';
+
+        const res = await fetch(API_BASE + '/api/bookings', { method: 'POST', headers, body: fd });
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.message || 'Booking failed');
+
+        stopStream();
+        document.getElementById('cameraModal').classList.remove('show');
+        document.body.style.overflow = '';
+
+        // Store booking + car details for payment page, then redirect
+        const { booking } = data;
+        const fname = document.getElementById('firstName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        // Save car data for payment summary
+        sessionStorage.setItem('azdrive_booking_car', sessionStorage.getItem('azdrive_booking_car') || JSON.stringify(car));
+
+        // Compute addonTotal from the already-built addons array above
+        const addonTotal = addons.reduce((sum, a) => sum + (a.price || 0), 0);
+
+        sessionStorage.setItem('azdrive_payment_context', JSON.stringify({
+          bookingId: booking.bookingId,
+          pickupDate: document.getElementById('pickupDate').value,
+          returnDate: document.getElementById('returnDate').value,
+          firstName: fname,
+          phone: phone,
+          email: document.getElementById('email').value.trim(),
+          addonTotal: addonTotal,
+          addons: addons,
+          carName: booking.car || car.name,
+        }));
+
+        // Redirect to payment page
+        window.location.href = 'payment.html';
+
+      } catch (err) {
+        btn.textContent = 'Confirm';
+        btn.disabled = false;
+        alert('Booking failed: ' + err.message);
+        console.error(err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

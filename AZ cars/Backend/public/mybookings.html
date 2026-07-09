@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — AZ Drive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dim: #7A6028;
+      --dark: #0A0A08;
+      --dark2: #111110;
+      --dark3: #1A1A17;
+      --dark4: #242420;
+      --text: #F0EDE4;
+      --text-muted: #888880;
+      --text-dim: #555550;
+      --white: #FAF9F4;
+      --green: #7CB87C;
+      --red: #C87C7C;
+      --blue: #7CA8C8;
+      --orange: #C8A87C;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 62px;
+      background: rgba(10,10,8,.92);
+      border-bottom: 1px solid rgba(201,168,76,.1);
+      backdrop-filter: blur(12px);
+    }
+    .logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+    .logo-mark svg { width: 36px; height: 36px; }
+    .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--white); letter-spacing: .15em; }
+    .logo-text span { color: var(--gold); }
+    nav ul { list-style: none; display: flex; align-items: center; gap: 2rem; }
+    nav ul a { color: var(--text-muted); text-decoration: none; font-size: .82rem; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; transition: color .2s; }
+    nav ul a:hover { color: var(--gold); }
+    .nav-login-btn {
+      background: var(--gold); color: var(--dark);
+      border: none; border-radius: 2px; padding: .45rem 1.1rem;
+      font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .2s;
+    }
+    .nav-login-btn:hover { background: var(--gold-light); }
+    .nav-user-menu { display: none; align-items: center; gap: .5rem; position: relative; }
+    .nav-user-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: var(--dark);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: .95rem; cursor: pointer;
+      border: 2px solid rgba(201,168,76,.4);
+    }
+    .nav-user-name { font-family: 'DM Sans', sans-serif; font-size: .82rem; color: var(--gold); font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .nav-user-dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      background: #141412; border: 1px solid rgba(201,168,76,.18);
+      border-radius: 4px; min-width: 180px; padding: .5rem 0;
+      opacity: 0; visibility: hidden; transform: translateY(-6px);
+      transition: opacity .2s, transform .2s, visibility .2s; z-index: 200;
+    }
+    .nav-user-menu:hover .nav-user-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+    .nav-user-dropdown a, .nav-user-dropdown button {
+      display: block; width: 100%; text-align: left; padding: .6rem 1.1rem;
+      font-family: 'DM Sans', sans-serif; font-size: .82rem; color: var(--text-muted);
+      background: none; border: none; cursor: pointer; text-decoration: none; transition: color .15s, background .15s;
+    }
+    .nav-user-dropdown a:hover, .nav-user-dropdown button:hover { color: var(--gold); background: rgba(201,168,76,.06); }
+    .nav-user-dropdown hr { border: none; border-top: 1px solid rgba(201,168,76,.1); margin: .3rem 0; }
+
+    /* ── PAGE ── */
+    .page-wrap { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+    .page-header { margin-bottom: 2.5rem; }
+    .page-eyebrow {
+      font-family: 'Space Mono', monospace; font-size: .7rem;
+      color: var(--gold); letter-spacing: .18em; text-transform: uppercase; margin-bottom: .5rem;
+    }
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem;
+      color: var(--white); letter-spacing: .04em; line-height: 1;
+    }
+    .page-sub { font-size: .88rem; color: var(--text-muted); margin-top: .5rem; }
+
+    /* ── FILTERS ── */
+    .filters {
+      display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .filter-btn {
+      padding: .38rem .9rem; border-radius: 2px; border: 1px solid rgba(201,168,76,.2);
+      background: transparent; color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif; font-size: .78rem; letter-spacing: .06em;
+      text-transform: uppercase; cursor: pointer; transition: all .2s;
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { background: var(--gold); color: var(--dark); border-color: var(--gold); font-weight: 600; }
+
+    /* ── STATES ── */
+    .state-box {
+      text-align: center; padding: 5rem 2rem;
+      border: 1px dashed rgba(201,168,76,.15); border-radius: 4px;
+    }
+    .state-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: .4; }
+    .state-title { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: .5rem; }
+    .state-sub { font-size: .85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .state-btn {
+      display: inline-block; padding: .55rem 1.4rem;
+      background: var(--gold); color: var(--dark); text-decoration: none;
+      font-size: .82rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      border-radius: 2px; transition: background .2s;
+    }
+    .state-btn:hover { background: var(--gold-light); }
+
+    /* ── BOOKING CARD ── */
+    .booking-card {
+      background: var(--dark2); border: 1px solid rgba(201,168,76,.1);
+      border-radius: 6px; margin-bottom: 1.2rem;
+      overflow: hidden; transition: border-color .2s;
+    }
+    .booking-card:hover { border-color: rgba(201,168,76,.25); }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.4rem; border-bottom: 1px solid rgba(201,168,76,.07);
+      flex-wrap: wrap; gap: .6rem; cursor: pointer;
+      user-select: none;
+    }
+    .card-header-left { display: flex; align-items: center; gap: 1rem; }
+    .booking-ref {
+      font-family: 'Space Mono', monospace; font-size: .78rem;
+      color: var(--gold); letter-spacing: .1em;
+    }
+    .booking-car-name { font-size: 1rem; font-weight: 600; color: var(--white); }
+    .booking-date { font-size: .75rem; color: var(--text-dim); margin-top: .15rem; }
+
+    .card-header-right { display: flex; align-items: center; gap: 1rem; }
+
+    /* STATUS BADGES */
+    .status-badge {
+      padding: .28rem .75rem; border-radius: 20px; font-size: .72rem;
+      font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .status-pending   { background: rgba(200,168,124,.15); color: var(--orange); border: 1px solid rgba(200,168,124,.3); }
+    .status-confirmed { background: rgba(124,184,124,.15); color: var(--green);  border: 1px solid rgba(124,184,124,.3); }
+    .status-active    { background: rgba(124,168,200,.15); color: var(--blue);   border: 1px solid rgba(124,168,200,.3); }
+    .status-completed { background: rgba(124,184,124,.1);  color: #6aa86a;       border: 1px solid rgba(124,184,124,.2); }
+    .status-cancelled { background: rgba(200,124,124,.12); color: var(--red);    border: 1px solid rgba(200,124,124,.25); }
+
+    .chevron { font-size: .8rem; color: var(--text-dim); transition: transform .25s; }
+    .booking-card.open .chevron { transform: rotate(180deg); }
+
+    /* CARD BODY */
+    .card-body {
+      display: none; padding: 1.4rem;
+      border-top: 1px solid rgba(201,168,76,.07);
+    }
+    .booking-card.open .card-body { display: block; }
+
+    .detail-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.2rem 1.5rem; margin-bottom: 1.4rem;
+    }
+    .detail-label {
+      font-family: 'Space Mono', monospace; font-size: .65rem;
+      color: var(--text-dim); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .25rem;
+    }
+    .detail-value { font-size: .88rem; color: var(--text); font-weight: 500; }
+
+    .divider { border: none; border-top: 1px solid rgba(201,168,76,.07); margin: 1.2rem 0; }
+
+    /* PRICING ROW */
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: .8rem 1rem; margin-bottom: 1.2rem;
+    }
+    .price-label { font-size: .72rem; color: var(--text-dim); margin-bottom: .2rem; }
+    .price-val { font-size: .92rem; color: var(--text); font-weight: 500; }
+    .price-total .price-label { color: var(--gold); }
+    .price-total .price-val { font-size: 1.1rem; color: var(--gold); font-weight: 700; }
+
+    /* ADDONS */
+    .addons-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .addon-tag {
+      padding: .25rem .65rem; border-radius: 2px;
+      background: rgba(201,168,76,.08); border: 1px solid rgba(201,168,76,.15);
+      font-size: .75rem; color: var(--text-muted);
+    }
+
+    /* STATUS TIMELINE */
+    .status-note {
+      padding: .7rem 1rem; border-radius: 4px; font-size: .8rem;
+      margin-top: .5rem;
+    }
+    .status-note.pending   { background: rgba(200,168,124,.08); color: var(--orange); border-left: 3px solid var(--orange); }
+    .status-note.confirmed { background: rgba(124,184,124,.08); color: var(--green);  border-left: 3px solid var(--green); }
+    .status-note.active    { background: rgba(124,168,200,.08); color: var(--blue);   border-left: 3px solid var(--blue); }
+    .status-note.completed { background: rgba(124,184,124,.06); color: #6aa86a;       border-left: 3px solid #6aa86a; }
+    .status-note.cancelled { background: rgba(200,124,124,.08); color: var(--red);    border-left: 3px solid var(--red); }
+
+    /* LOADING SPINNER */
+    .spinner-wrap { display: flex; justify-content: center; padding: 5rem 0; }
+    .spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid rgba(201,168,76,.15);
+      border-top-color: var(--gold);
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* SUMMARY BAR */
+    .summary-bar {
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      background: var(--dark3); border: 1px solid rgba(201,168,76,.1);
+      border-radius: 4px; padding: 1rem 1.4rem; margin-bottom: 2rem;
+    }
+    .summary-label { font-size: .7rem; color: var(--text-dim); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .2rem; }
+    .summary-val { font-size: 1.1rem; font-weight: 700; color: var(--white); }
+    .summary-val.gold { color: var(--gold); }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 1rem; }
+      .page-wrap { padding: 2rem 1rem 4rem; }
+      .page-title { font-size: 2rem; }
+      .card-header { flex-direction: column; align-items: flex-start; }
+      nav ul { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="3" fill="#C9A84C" fill-opacity=".12"/>
+        <rect x=".5" y=".5" width="43" height="43" rx="2.5" stroke="#C9A84C" stroke-opacity=".4"/>
+        <path d="M7 33L14 13H17L11 33H8.5M10 26H16" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21 13H31L21 33H31" stroke="#FAF9F4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="7" y1="38" x2="37" y2="38" stroke="#C9A84C" stroke-width=".75" stroke-opacity=".5"/>
+      </svg>
+    </div>
+    <span class="logo-text">AZ <span>DRIVE</span></span>
+  </a>
+  <ul>
+    <li><a href="fleet.html">Fleet</a></li>
+    <li><a href="index.html#why">Why AZ Drive</a></li>
+    <li><a href="index.html#how">How it Works</a></li>
+    <li>
+      <button class="nav-login-btn" id="navLoginBtn" onclick="window.location.href='index.html'">Login</button>
+      <div class="nav-user-menu" id="navUserMenu">
+        <div class="nav-user-avatar" id="navUserInitial">U</div>
+        <span class="nav-user-name" id="navUserName">User</span>
+        <div class="nav-user-dropdown">
+          <a href="mybookings.html">My Bookings</a>
+          <hr>
+          <button onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </li>
+  </ul>
+</nav>
+
+<!-- ── PAGE ── -->
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div class="page-eyebrow">Account</div>
+    <div class="page-title">My Bookings</div>
+    <div class="page-sub" id="pageSubtitle">Loading your bookings…</div>
+  </div>
+
+  <!-- Summary bar -->
+  <div class="summary-bar" id="summaryBar" style="display:none">
+    <div class="summary-item">
+      <div class="summary-label">Total Bookings</div>
+      <div class="summary-val" id="sumTotal">0</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">Active / Confirmed</div>
+      <div class="summary-val gold" id="sumActive">0</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">Completed</div>
+      <div class="summary-val" id="sumCompleted">0</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-label">Total Spent</div>
+      <div class="summary-val gold" id="sumSpent">₹0</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters" id="filterBar" style="display:none">
+    <button class="filter-btn active" data-filter="all"   onclick="applyFilter('all',this)">All</button>
+    <button class="filter-btn"        data-filter="pending"   onclick="applyFilter('pending',this)">Pending</button>
+    <button class="filter-btn"        data-filter="confirmed" onclick="applyFilter('confirmed',this)">Confirmed</button>
+    <button class="filter-btn"        data-filter="active"    onclick="applyFilter('active',this)">Active</button>
+    <button class="filter-btn"        data-filter="completed" onclick="applyFilter('completed',this)">Completed</button>
+    <button class="filter-btn"        data-filter="cancelled" onclick="applyFilter('cancelled',this)">Cancelled</button>
+  </div>
+
+  <!-- Content area -->
+  <div id="contentArea">
+    <div class="spinner-wrap"><div class="spinner"></div></div>
+  </div>
+
+</div>
+
+<script>
+  const API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+    ? 'http://localhost:3100/api'
+    : '/api';
+
+  const getToken = () => localStorage.getItem('azd_token');
+  const getUser  = () => { try { return JSON.parse(localStorage.getItem('azd_user')); } catch(_){ return null; } };
+
+  let allBookings = [];
+
+  // ── Auth guard ────────────────────────────────────────────────────
+  function checkAuth() {
+    const token = getToken();
+    const user  = getUser();
+    if (!token || !user) {
+      // Not logged in — redirect to home
+      window.location.href = 'index.html';
+      return false;
+    }
+    return true;
+  }
+
+  // ── Nav update ────────────────────────────────────────────────────
+  function updateNavAuth() {
+    const user     = getUser();
+    const loginBtn = document.getElementById('navLoginBtn');
+    const userMenu = document.getElementById('navUserMenu');
+    if (!loginBtn) return;
+    if (user) {
+      loginBtn.style.display = 'none';
+      if (userMenu) userMenu.style.display = 'flex';
+      document.getElementById('navUserName').textContent    = user.name.split(' ')[0];
+      document.getElementById('navUserInitial').textContent = user.name.charAt(0).toUpperCase();
+    } else {
+      loginBtn.style.display = '';
+      if (userMenu) userMenu.style.display = 'none';
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('azd_token');
+    localStorage.removeItem('azd_user');
+    window.location.href = 'index.html';
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────
+  function fmtDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function fmtMoney(n) {
+    if (n == null) return '—';
+    return '₹' + Number(n).toLocaleString('en-IN');
+  }
+  function statusLabel(s) {
+    const map = { pending:'⏳ Pending Review', confirmed:'✅ Confirmed', active:'🚗 Active — On Rent', completed:'🏁 Completed', cancelled:'✕ Cancelled' };
+    return map[s] || s;
+  }
+  function statusNote(s) {
+    const map = {
+      pending:   'Your booking is under review. Our team will confirm within 30 minutes.',
+      confirmed: 'Your booking is confirmed! Please arrive at the pickup location on time.',
+      active:    'Your rental is currently active. Safe driving!',
+      completed: 'Your rental has been completed. Thank you for choosing AZ Drive!',
+      cancelled: 'This booking has been cancelled.',
+    };
+    return map[s] || '';
+  }
+
+  // ── Render ────────────────────────────────────────────────────────
+  function renderBookings(bookings) {
+    const area = document.getElementById('contentArea');
+
+    if (!bookings.length) {
+      area.innerHTML = `
+        <div class="state-box">
+          <div class="state-icon">📋</div>
+          <div class="state-title">No bookings found</div>
+          <div class="state-sub">No bookings match this filter.</div>
+        </div>`;
+      return;
+    }
+
+    area.innerHTML = bookings.map((b, i) => {
+      const addonsHtml = b.addons && b.addons.length
+        ? `<div class="addons-list">${b.addons.map(a => `<span class="addon-tag">${a.name} — ${fmtMoney(a.price)}</span>`).join('')}</div>`
+        : '<span style="color:var(--text-dim);font-size:.8rem">None</span>';
+
+      return `
+      <div class="booking-card" id="card-${i}">
+        <div class="card-header" onclick="toggleCard(${i})">
+          <div class="card-header-left">
+            <div>
+              <div class="booking-ref">${b.bookingId}</div>
+              <div class="booking-car-name">${b.car?.name || '—'}</div>
+              <div class="booking-date">Booked on ${fmtDate(b.createdAt)}</div>
+            </div>
+          </div>
+          <div class="card-header-right">
+            <span class="status-badge status-${b.status}">${statusLabel(b.status)}</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+
+          <!-- Status note -->
+          <div class="status-note ${b.status}">${statusNote(b.status)}</div>
+
+          <hr class="divider">
+
+          <!-- Rental details -->
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Pickup Date</div>
+              <div class="detail-value">${fmtDate(b.rental?.pickupDate)}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Return Date</div>
+              <div class="detail-value">${fmtDate(b.rental?.returnDate)}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Duration</div>
+              <div class="detail-value">${b.rental?.days || '—'} day${b.rental?.days !== 1 ? 's' : ''}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Pickup Time</div>
+              <div class="detail-value">${b.rental?.pickupTime || '10:00'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Pickup Location</div>
+              <div class="detail-value">${b.rental?.pickupLocation || 'To be confirmed'}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Car Category</div>
+              <div class="detail-value">${b.car?.badge || b.car?.category || '—'}</div>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Pricing -->
+          <div class="pricing-grid">
+            <div class="price-item">
+              <div class="price-label">Daily Rate</div>
+              <div class="price-val">${fmtMoney(b.pricing?.dailyRate)}</div>
+            </div>
+            <div class="price-item">
+              <div class="price-label">Base Amount</div>
+              <div class="price-val">${fmtMoney(b.pricing?.baseAmount)}</div>
+            </div>
+            <div class="price-item">
+              <div class="price-label">Add-ons</div>
+              <div class="price-val">${fmtMoney(b.pricing?.addonsTotal)}</div>
+            </div>
+            <div class="price-item">
+              <div class="price-label">Tax (18%)</div>
+              <div class="price-val">${fmtMoney(b.pricing?.tax)}</div>
+            </div>
+            <div class="price-item">
+              <div class="price-label">Security Deposit</div>
+              <div class="price-val">${fmtMoney(b.pricing?.deposit)}</div>
+            </div>
+            <div class="price-item price-total">
+              <div class="price-label">Total Paid</div>
+              <div class="price-val">${fmtMoney(b.pricing?.total)}</div>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Add-ons -->
+          <div class="detail-item" style="margin-bottom:1rem">
+            <div class="detail-label" style="margin-bottom:.5rem">Add-ons Selected</div>
+            ${addonsHtml}
+          </div>
+
+          <!-- Special requests -->
+          ${b.specialRequests ? `
+          <div class="detail-item">
+            <div class="detail-label">Special Requests</div>
+            <div class="detail-value" style="color:var(--text-muted)">${b.specialRequests}</div>
+          </div>` : ''}
+
+          ${b.adminNotes ? `
+          <hr class="divider">
+          <div class="detail-item">
+            <div class="detail-label">Note from AZ Drive</div>
+            <div class="detail-value" style="color:var(--gold)">${b.adminNotes}</div>
+          </div>` : ''}
+
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleCard(i) {
+    const card = document.getElementById('card-' + i);
+    card.classList.toggle('open');
+  }
+
+  // ── Filter ────────────────────────────────────────────────────────
+  function applyFilter(filter, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = filter === 'all' ? allBookings : allBookings.filter(b => b.status === filter);
+    renderBookings(filtered);
+  }
+
+  // ── Fetch bookings ────────────────────────────────────────────────
+  async function loadBookings() {
+    const token = getToken();
+    try {
+      const res  = await fetch(API_BASE + '/bookings/my', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.message);
+
+      allBookings = data.bookings || [];
+
+      // Summary stats
+      const active    = allBookings.filter(b => b.status === 'active' || b.status === 'confirmed').length;
+      const completed = allBookings.filter(b => b.status === 'completed').length;
+      const spent     = allBookings
+        .filter(b => b.status !== 'cancelled')
+        .reduce((sum, b) => sum + (b.pricing?.total || 0), 0);
+
+      document.getElementById('sumTotal').textContent     = allBookings.length;
+      document.getElementById('sumActive').textContent    = active;
+      document.getElementById('sumCompleted').textContent = completed;
+      document.getElementById('sumSpent').textContent     = fmtMoney(spent);
+
+      document.getElementById('pageSubtitle').textContent =
+        allBookings.length
+          ? `You have ${allBookings.length} booking${allBookings.length !== 1 ? 's' : ''}`
+          : 'No bookings yet';
+
+      if (allBookings.length) {
+        document.getElementById('summaryBar').style.display = 'flex';
+        document.getElementById('filterBar').style.display  = 'flex';
+        renderBookings(allBookings);
+      } else {
+        document.getElementById('contentArea').innerHTML = `
+          <div class="state-box">
+            <div class="state-icon">🚗</div>
+            <div class="state-title">No bookings yet</div>
+            <div class="state-sub">You haven't made any bookings. Browse our fleet and book your first ride!</div>
+            <a href="fleet.html" class="state-btn">Browse Fleet →</a>
+          </div>`;
+      }
+
+    } catch (err) {
+      document.getElementById('contentArea').innerHTML = `
+        <div class="state-box">
+          <div class="state-icon">⚠️</div>
+          <div class="state-title">Could not load bookings</div>
+          <div class="state-sub">${err.message}</div>
+          <button class="state-btn" onclick="loadBookings()">Try Again</button>
+        </div>`;
+    }
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!checkAuth()) return;
+    updateNavAuth();
+    loadBookings();
+  });
+</script>
+
+</body>
+</html>
